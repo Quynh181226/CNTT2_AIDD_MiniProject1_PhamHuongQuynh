@@ -1,7 +1,7 @@
-// Lệnh borrow: tạo phiếu mượn mới và kiểm tra đầu vào.
+// Lệnh borrow: tạo phiếu mượn mới và kiểm tra đủ 6 quy định hợp đồng.
 const { readData, writeData } = require('./store');
 const { today, addDays, formatDate } = require('./dates');
-const { normalizeCode } = require('./helpers');
+const { normalizeCode, availableCopies } = require('./helpers');
 
 function nextLoanCode(loans) {
   const maxNum = loans.reduce((max, loan) => {
@@ -9,6 +9,20 @@ function nextLoanCode(loans) {
     return num > max ? num : max;
   }, 0);
   return 'PM' + String(maxNum + 1).padStart(3, '0');
+}
+
+function validateBorrowRules(book, reader, loans, currentDate) {
+  const readerActive = loans.filter(loan => loan.reader === reader.code && loan.return_date === null);
+  if (readerActive.some(loan => loan.due_date < currentDate)) {
+    return `${reader.code} có sách quá hạn, cần trả trước khi mượn`;
+  }
+  if (readerActive.length >= 3) {
+    return `${reader.code} đang mượn 3 cuốn, không mượn thêm được`;
+  }
+  if (availableCopies(book, loans) <= 0) {
+    return `Sách ${book.code} đã hết bản`;
+  }
+  return null;
 }
 
 function handleBorrow(args) {
@@ -33,6 +47,11 @@ function handleBorrow(args) {
   }
 
   const borrowDate = today();
+  const ruleError = validateBorrowRules(book, reader, loans, borrowDate);
+  if (ruleError) {
+    return { code: 1, errors: [ruleError] };
+  }
+
   const dueDate = addDays(borrowDate, 14);
   const code = nextLoanCode(loans);
   loans.push({
@@ -51,4 +70,4 @@ function handleBorrow(args) {
   };
 }
 
-module.exports = { nextLoanCode, handleBorrow };
+module.exports = { nextLoanCode, validateBorrowRules, handleBorrow };
