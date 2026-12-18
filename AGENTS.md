@@ -6,6 +6,7 @@
 - `node scripts/try.js borrow S03 BD05 + books` — thử chuỗi lệnh nối bằng `+` trên cùng một bản sao dữ liệu.
 - `node scripts/try.js return PM004` — thử lệnh trả sách.
 - `node scripts/try.js overdue` — thử lệnh xem phiếu quá hạn.
+- `node scripts/try.js search mang` — thử lệnh tìm sách theo từ khóa không dấu.
 - `node src/app.js <lệnh> [tham số]` — cú pháp chạy trực tiếp ứng dụng (dùng cho hợp đồng và test).
 
 ## Cấu trúc thư mục
